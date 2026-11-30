@@ -8,9 +8,7 @@
   - [Clonar repositório do GitHub](#clonar-repositório-do-github)
   - [Guia de Comandos Git para Uso Cotidiano](#guia-de-comandos-git-para-uso-cotidiano)
   - [Automação de commits](#automação-de-commits)
-  - [Branches](#branches)
-  - [Git Flow](#git-flow)
-  - [Implementação do Git Flow](#implementação-do-git-flow)
+  - [Boas Práticas de Commits Estruturados (Conventional Commits)](#boas-práticas-de-commits-estruturados-conventional-commits)
 - [Comandos terminal](#comandos-terminal)
 
 ### Atualização do Sistema
@@ -610,6 +608,64 @@ Resumo dos recursos adicionados para consulta rápida
 - `git rev-parse --is-inside-work-tree`: Evita erros confusos caso o script seja acionado fora de uma pasta versionada pelo Git.
 - `git status -s` antes do `git add .`: Permite conferir rapidamente se algum arquivo indesejado (como dados pesados ou arquivos temporários) está prestes a ser incluído.
 - c`ase "$resposta" in [sS])`: Torna a confirmação flexível para maiúsculas e minúsculas, assumindo "Não" como padrão seguro caso você apenas pressione `Enter`.
+
+### Boas Práticas de Commits Estruturados (*Conventional Commits*)
+
+Adotar um padrão para escrever mensagens de *commit* torna o histórico do repositório legível, facilita a revisão posterior dos seus estudos e permite identificar rapidamente o propósito de cada alteração sem precisar abrir os arquivos modificados.
+
+O padrão mais utilizado na indústria é o **Conventional Commits**, que estrutura a mensagem da seguinte forma:
+
+```text
+<tipo>[escopo opcional]: <descrição curta no imperativo>
+
+[corpo opcional detalhando o motivo e o contexto da mudança]
+
+```
+
+#### Principais Prefixos (`<tipo>`)
+
+| Prefixo | Finalidade | Exemplo prático (Desenvolvimento e Dados) |
+| --- | --- | --- |
+| **`feat:`** | Adiciona uma nova funcionalidade, análise, script ou modelo. | `feat: adiciona script de limpeza da base de vendas` |
+| **`fix:`** | Corrige um erro, falha de lógica ou bug no código/pipeline. | `fix: corrige tratamento de valores nulos na coluna data` |
+| **`docs:`** | Cria ou altera apenas documentação, anotações, comentários ou `README`. | `docs: atualiza guia de comandos git e git flow` |
+| **`refactor:`** | Reestrutura o código para melhorar legibilidade ou organização sem alterar seu comportamento. | `refactor: separa funções de extração e transformação em módulos` |
+| **`perf:`** | Melhora o desempenho ou otimiza o tempo de execução/memória de uma rotina. | `perf: substitui loop por operação vetorizada com pandas` |
+| **`test:`** | Adiciona ou ajusta testes automatizados ou validações de integridade de dados. | `test: adiciona testes unitários para validação de schema` |
+| **`style:`** | Ajusta formatação, indentação, espaços ou linting sem alterar a lógica. | `style: aplica formatação pep8 nos scripts de ingestão` |
+| **`chore:`** | Tarefas de manutenção, atualização de dependências, `.gitignore` ou configurações auxiliares. | `chore: adiciona pasta de dados brutos ao gitignore` |
+| **`ci:`** | Altera arquivos e scripts de integração/entrega contínua (ex.: GitHub Actions). | `ci: configura workflow de execução automática dos testes` |
+| **`build:`** | Altera configurações de build, empacotamento, Docker ou gerenciamento de ambiente (`requirements.txt`). | `build: atualiza versões das bibliotecas no requirements.txt` |
+
+---
+
+#### Uso de Escopo Opcional (`<tipo>(escopo):`)
+
+Quando o projeto cresce, adicionar um **escopo** entre parênteses ajuda a localizar imediatamente qual módulo ou etapa do fluxo de dados foi afetado:
+
+```bash
+git commit -m "feat(etl): implementa leitura incremental de arquivos csv"
+git commit -m "fix(sql): ajusta junção na consulta de faturamento mensal"
+git commit -m "docs(git): adiciona tabela de prefixos de commit"
+
+```
+
+---
+
+#### Regras de Ouro para Escrever Boas Mensagens
+
+1. **Use o verbo no imperativo:** escreva como uma ordem ou ação direta (`adiciona`, `corrige`, `remove`, `atualiza`) em vez do passado (`adicionou`, `corrigido`) ou gerúndio (`adicionando`).
+2. **Mantenha a primeira linha curta:** limite o título do *commit* a cerca de **50 a 72 caracteres** para evitar cortes na visualização do terminal e do GitHub.
+3. **Um propósito por *commit* (*commits* atômicos):** evite misturar correção de bug, criação de nova análise e alteração de documentação no mesmo *commit*; divida em *commits* menores e independentes.
+4. **Não termine o título com ponto final:** títulos de *commit* funcionam como cabeçalhos, não como parágrafos.
+5. **Use o corpo da mensagem quando o "porquê" importar:** se a mudança envolver uma decisão técnica não óbvia (ex.: escolha de um método estatístico ou contorno de falha em uma base), pule uma linha após o título e explique o motivo:
+
+```bash
+git commit -m "fix(eda): remove registros duplicados por id_cliente" -m "A base de origem exporta múltiplas linhas para clientes com atualização cadastral no mesmo dia."
+
+```
+
+
 
 ## Comandos terminal
 
