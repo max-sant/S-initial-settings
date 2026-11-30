@@ -10,6 +10,9 @@
   - [Automação de commits](#automação-de-commits)
   - [Boas Práticas de Commits Estruturados (Conventional Commits)](#boas-práticas-de-commits-estruturados-conventional-commits)
 - [Comandos terminal](#comandos-terminal)
+- [Docker](#docker)
+  - [Instalação do Docker (Windows, Linux e macOS)](#instalação-do-docker-windows-linux-e-macos)
+  - [Comandos Docker que serão usados frequentemente](#comandos-docker-que-serão-usados-frequentemente)
 
 ### Atualização do Sistema
 
@@ -769,3 +772,409 @@ Outros comandos
 - `hostname` - mostra o nome do seu computador
 - `uname` - mostra dados sobre o sistema
 - `ps aux` - mostra todos os processos rodando no sistema no momento da execução
+
+## Docker
+
+### Instalação do Docker (Windows, Linux e macOS)
+
+O Docker permite empacotar aplicações, dependências e ambientes completos em contêineres isolados e reproduzíveis. No Linux, o motor do Docker roda nativamente no *kernel*; no Windows e no macOS, o Docker Desktop utiliza virtualização para executar o ambiente Linux subjacente.
+
+---
+
+#### 1. Linux (Ubuntu / Debian)
+
+A forma recomendada em distribuições baseadas em Debian/Ubuntu é instalar diretamente do repositório oficial do Docker para obter versões atualizadas e suporte completo ao Docker Engine e ao plugin Compose.
+
+1. **Remova pacotes conflitantes ou versões antigas (se existirem):**
+```bash
+for pkg in docker.io docker-doc docker-compose docker-compose-v2 podman-docker containerd runc; do
+  sudo apt remove -y "$pkg" 2>/dev/null || true
+done
+
+```
+
+2. **Configure o repositório oficial do Docker:**
+```bash
+sudo apt update
+sudo apt install -y ca-certificates curl
+sudo install -m 0755 -d /etc/apt/keyrings
+sudo curl -fsSL https://download.docker.com/linux/ubuntu/gpg -o /etc/apt/keyrings/docker.asc
+sudo chmod a+r /etc/apt/keyrings/docker.asc
+
+echo \
+  "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/docker.asc] https://download.docker.com/linux/ubuntu \
+  $(. /etc/os-release && echo "${UBUNTU_CODENAME:-$VERSION_CODENAME}") stable" | \
+  sudo tee /etc/apt/sources.list.d/docker.list > /dev/null
+
+```
+
+3. **Instale o Docker Engine, CLI, `containerd` e plugins oficiais:**
+```bash
+sudo apt update
+sudo apt install -y docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
+
+```
+
+4. **Permita rodar comandos `docker` sem `sudo` (opcional, mas prático no dia a dia):**
+```bash
+sudo usermod -aG docker "$USER"
+newgrp docker
+
+```
+
+5. **Verifique a instalação:**
+```bash
+docker --version
+docker compose version
+docker run hello-world
+
+```
+
+---
+
+#### 2. Windows (Windows 10 / Windows 11)
+
+No Windows, o uso mais comum para desenvolvimento e estudos é o **Docker Desktop**, apoiado pelo WSL 2 (Windows Subsystem for Linux).
+
+1. **Habilite o WSL 2 e a plataforma de máquina virtual (abra o PowerShell como Administrador):**
+```powershell
+wsl --install
+
+```
+
+Se o WSL já estiver instalado e você precisar apenas garantir a versão 2 e atualizar o *kernel*:
+```powershell
+wsl --set-default-version 2
+wsl --update
+
+```
+
+Reinicie o computador caso o instalador solicite.
+2. **Baixe e instale o Docker Desktop:**
+* Acesse o site oficial do Docker (`docker.com`) e baixe o **Docker Desktop for Windows**.
+* Execute o instalador `.exe` e confirme a opção de usar **WSL 2** (quando exibida).
+* Conclua a instalação e reinicie o Windows, se solicitado.
+
+3. **Inicialize e valide no terminal (PowerShell, CMD ou terminal WSL):**
+* Abra o **Docker Desktop** pelo menu iniciar e aguarde o status indicar que o motor está em execução (*Engine running*).
+* Teste no terminal:
+```bash
+docker --version
+docker compose version
+docker run hello-world
+
+```
+
+---
+
+#### 3. macOS (Apple Silicon M1/M2/M3/M4+ e Intel)
+
+No macOS, o **Docker Desktop** gerencia a máquina virtual Linux necessária para executar contêineres.
+
+1. **Verifique os pré-requisitos do sistema:**
+* Confirme uma versão recente do macOS suportada pelo Docker Desktop.
+* Identifique se o seu Mac usa chip **Apple Silicon** ou **Intel** (a escolha do instalador depende da arquitetura).
+
+
+2. **Instale o Docker Desktop:**
+* **Via instalador oficial:** baixe o pacote correspondente à arquitetura do seu Mac em `docker.com`, abra o `.dmg` e arraste o ícone do **Docker** para a pasta **Applications**.
+* **Via Homebrew (opcional):**
+```bash
+brew install --cask docker
+
+```
+
+3. **Inicie o aplicativo e teste no terminal:**
+* Abra o **Docker** em *Applications* e aceite os termos iniciais para o *daemon* iniciar.
+* No terminal, execute:
+```bash
+docker --version
+docker compose version
+docker run hello-world
+
+```
+
+---
+
+#### Resumo de verificação pós-instalação (todos os sistemas)
+
+| Comando | O que valida |
+| --- | --- |
+| `docker --version` | Confirma que o cliente CLI do Docker está instalado e acessível no `PATH`. |
+| `docker compose version` | Confirma que o plugin `docker compose` está disponível para orquestrar serviços. |
+| `docker run hello-world` | Baixa a imagem de teste, cria um contêiner e valida o funcionamento completo do *daemon*. |
+
+### Comandos Docker que serão usados frequentemente
+
+```bash
+
+# Ver containers ativos
+docker ps
+
+# Ver todos os containers
+docker ps -a
+
+# verificar volumes
+docker volume ls
+
+# subir ambiente em docker-compose.yml
+docker compose up -d
+
+# parar ambiente em docker-compose
+docekr compose down
+
+# parar ambiente e excluir volume
+docker compose down -v
+
+# Ver logs
+docker logs meu-postgres
+
+# Entrar no container
+docker exec -it meu-postgres bash
+
+# Parar container
+docker stop meu-postgres
+
+# Iniciar novamente
+docker start meu-postgres
+
+# Remover container
+docker rm meu-postgres
+
+# Entrar no projeto
+cd estudos-sql
+
+# Ver status
+docker compose ps
+
+# Ver logs
+docker compose logs -f
+
+# Entrar no banco
+docker compose exec postgres psql -U admin -d estudos_sql
+
+# Alterar docker-compose.yml
+
+# Aplicar mudanças
+docker compose up -d
+
+# Encerrar ambiente
+docker compose down
+```
+
+Quando você usa **Docker Compose**, o Compose cria e gerencia containers, redes e volumes como um conjunto (um "projeto"). Existem alguns comandos específicos que facilitam muito a administração.
+
+#### Ver os projetos Compose em execução
+
+```bash
+docker compose ls
+```
+
+Exemplo:
+
+```text
+NAME          STATUS
+estudos-sql   running(1)
+wordpress     running(2)
+```
+
+---
+
+#### Ver os containers criados pelo Compose
+
+```bash
+docker compose ps
+```
+
+Execute esse comando dentro da pasta onde está o `docker-compose.yml`.
+
+Exemplo:
+
+```text
+NAME                 IMAGE       STATE
+postgres-estudos     postgres    running
+```
+
+Para ver todos os containers do Docker (não apenas Compose):
+
+```bash
+docker ps -a
+```
+
+---
+
+#### Descobrir a configuração do Compose
+
+Dentro do diretório do projeto:
+
+```bash
+docker compose config
+```
+
+Isso mostra o YAML já processado pelo Compose.
+
+---
+
+#### Ver logs
+
+Todos os serviços:
+
+```bash
+docker compose logs
+```
+
+Acompanhando em tempo real:
+
+```bash
+docker compose logs -f
+```
+
+Apenas o PostgreSQL:
+
+```bash
+docker compose logs postgres
+```
+
+---
+
+#### Entrar em um container
+
+Primeiro descubra o nome:
+
+```bash
+docker compose ps
+```
+
+Depois:
+
+```bash
+docker compose exec postgres bash
+```
+
+ou diretamente no PostgreSQL:
+
+```bash
+docker compose exec postgres psql -U admin -d estudos_sql
+```
+
+---
+
+#### Reiniciar serviços
+
+Todo o projeto:
+
+```bash
+docker compose restart
+```
+
+Apenas um serviço:
+
+```bash
+docker compose restart postgres
+```
+
+---
+
+#### Parar e iniciar
+
+Parar:
+
+```bash
+docker compose stop
+```
+
+Iniciar novamente:
+
+```bash
+docker compose start
+```
+
+---
+
+#### Recriar após modificar o docker-compose.yml
+
+Suponha que você alterou portas, variáveis de ambiente ou adicionou serviços.
+
+```bash
+docker compose up -d
+```
+
+O Compose detectará as mudanças e recriará o que for necessário.
+
+Se quiser forçar:
+
+```bash
+docker compose up -d --force-recreate
+```
+
+---
+
+#### Inspecionar detalhes de um container
+
+Primeiro veja o nome:
+
+```bash
+docker ps
+```
+
+Depois:
+
+```bash
+docker inspect postgres-estudos
+```
+
+Isso mostra:
+
+* IP interno
+* volumes montados
+* portas
+* variáveis de ambiente
+* rede
+
+---
+
+#### Ver volumes
+
+```bash
+docker volume ls
+```
+
+Inspecionar:
+
+```bash
+docker volume inspect postgres_data
+```
+
+---
+
+#### Ver redes
+
+```bash
+docker network ls
+```
+
+Inspecionar:
+
+```bash
+docker network inspect nome_da_rede
+```
+
+O Compose normalmente cria uma rede própria para o projeto.
+
+---
+
+#### Remover tudo do projeto
+
+Parar e remover containers e rede:
+
+```bash
+docker compose down
+```
+
+Remover também os volumes (cuidado: apaga os dados do PostgreSQL):
+
+```bash
+docker compose down -v
+```
+
+---
