@@ -1,4 +1,4 @@
-# Configurando o ambiente
+# Configurando Ambiente
 
 - [Atualização do Sistema](#atualização-do-sistema)
 - [Git](#git)
@@ -9,12 +9,12 @@
   - [Guia de Comandos Git para Uso Cotidiano](#guia-de-comandos-git-para-uso-cotidiano)
   - [Automação de commits](#automação-de-commits)
   - [Boas Práticas de Commits Estruturados (Conventional Commits)](#boas-práticas-de-commits-estruturados-conventional-commits)
-- [Comandos terminal](#comandos-terminal)
+- [Comandos para Terminal](#comandos-para-terminal)
 - [Docker](#docker)
-  - [Instalação do Docker (Windows, Linux e macOS)](#instalação-do-docker-windows-linux-e-macos)
-  - [Comandos Docker que serão usados frequentemente](#comandos-docker-que-serão-usados-frequentemente)
+  - [Instalação do Docker](#instalação-do-docker-windows-linux-e-macos)
+  - [Comandos Docker](#comandos-docker-containers-imagens-e-recursos)
 
-### Atualização do Sistema
+## Atualização do Sistema
 
 ~~~bash
 # Código Bash
@@ -670,7 +670,7 @@ git commit -m "fix(eda): remove registros duplicados por id_cliente" -m "A base 
 
 
 
-## Comandos terminal
+## Comandos para Terminal
 
 Se você usa MacOS
 
@@ -904,277 +904,114 @@ docker run hello-world
 | `docker compose version` | Confirma que o plugin `docker compose` está disponível para orquestrar serviços. |
 | `docker run hello-world` | Baixa a imagem de teste, cria um contêiner e valida o funcionamento completo do *daemon*. |
 
-### Comandos Docker que serão usados frequentemente
+### Comandos Docker (Containers, Imagens e Recursos)
 
 ```bash
-
 # Ver containers ativos
 docker ps
 
-# Ver todos os containers
+# Ver todos os containers (ativos e parados)
 docker ps -a
 
-# verificar volumes
+# Ver imagens baixadas localmente
+docker images
+
+# Ver logs de um container específico
+docker logs <nome_do_container>
+
+# Entrar em um container em execução (use 'sh' se a imagem for Alpine e não tiver 'bash')
+docker exec -it <nome_do_container> bash
+
+# Parar, iniciar ou remover um container
+docker stop <nome_do_container>
+docker start <nome_do_container>
+docker rm <nome_do_container>
+
+# Listar e inspecionar volumes
 docker volume ls
+docker volume inspect <nome_do_volume>
 
-# subir ambiente em docker-compose.yml
-docker compose up -d
-
-# parar ambiente em docker-compose
-docekr compose down
-
-# parar ambiente e excluir volume
-docker compose down -v
-
-# Ver logs
-docker logs meu-postgres
-
-# Entrar no container
-docker exec -it meu-postgres bash
-
-# Parar container
-docker stop meu-postgres
-
-# Iniciar novamente
-docker start meu-postgres
-
-# Remover container
-docker rm meu-postgres
-
-# Entrar no projeto
-cd estudos-sql
-
-# Ver status
-docker compose ps
-
-# Ver logs
-docker compose logs -f
-
-# Entrar no banco
-docker compose exec postgres psql -U admin -d estudos_sql
-
-# Alterar docker-compose.yml
-
-# Aplicar mudanças
-docker compose up -d
-
-# Encerrar ambiente
-docker compose down
-```
-
-Quando você usa **Docker Compose**, o Compose cria e gerencia containers, redes e volumes como um conjunto (um "projeto"). Existem alguns comandos específicos que facilitam muito a administração.
-
-#### Ver os projetos Compose em execução
-
-```bash
-docker compose ls
-```
-
-Exemplo:
-
-```text
-NAME          STATUS
-estudos-sql   running(1)
-wordpress     running(2)
-```
-
----
-
-#### Ver os containers criados pelo Compose
-
-```bash
-docker compose ps
-```
-
-Execute esse comando dentro da pasta onde está o `docker-compose.yml`.
-
-Exemplo:
-
-```text
-NAME                 IMAGE       STATE
-postgres-estudos     postgres    running
-```
-
-Para ver todos os containers do Docker (não apenas Compose):
-
-```bash
-docker ps -a
-```
-
----
-
-#### Descobrir a configuração do Compose
-
-Dentro do diretório do projeto:
-
-```bash
-docker compose config
-```
-
-Isso mostra o YAML já processado pelo Compose.
-
----
-
-#### Ver logs
-
-Todos os serviços:
-
-```bash
-docker compose logs
-```
-
-Acompanhando em tempo real:
-
-```bash
-docker compose logs -f
-```
-
-Apenas o PostgreSQL:
-
-```bash
-docker compose logs postgres
-```
-
----
-
-#### Entrar em um container
-
-Primeiro descubra o nome:
-
-```bash
-docker compose ps
-```
-
-Depois:
-
-```bash
-docker compose exec postgres bash
-```
-
-ou diretamente no PostgreSQL:
-
-```bash
-docker compose exec postgres psql -U admin -d estudos_sql
-```
-
----
-
-#### Reiniciar serviços
-
-Todo o projeto:
-
-```bash
-docker compose restart
-```
-
-Apenas um serviço:
-
-```bash
-docker compose restart postgres
-```
-
----
-
-#### Parar e iniciar
-
-Parar:
-
-```bash
-docker compose stop
-```
-
-Iniciar novamente:
-
-```bash
-docker compose start
-```
-
----
-
-#### Recriar após modificar o docker-compose.yml
-
-Suponha que você alterou portas, variáveis de ambiente ou adicionou serviços.
-
-```bash
-docker compose up -d
-```
-
-O Compose detectará as mudanças e recriará o que for necessário.
-
-Se quiser forçar:
-
-```bash
-docker compose up -d --force-recreate
-```
-
----
-
-#### Inspecionar detalhes de um container
-
-Primeiro veja o nome:
-
-```bash
-docker ps
-```
-
-Depois:
-
-```bash
-docker inspect postgres-estudos
-```
-
-Isso mostra:
-
-* IP interno
-* volumes montados
-* portas
-* variáveis de ambiente
-* rede
-
----
-
-#### Ver volumes
-
-```bash
-docker volume ls
-```
-
-Inspecionar:
-
-```bash
-docker volume inspect postgres_data
-```
-
----
-
-#### Ver redes
-
-```bash
+# Listar e inspecionar redes
 docker network ls
+docker network inspect <nome_da_rede>
+
+# Inspecionar detalhes técnicos de um container (IP, volumes, portas, variáveis, rede)
+docker inspect <nome_do_container>
+
 ```
-
-Inspecionar:
-
-```bash
-docker network inspect nome_da_rede
-```
-
-O Compose normalmente cria uma rede própria para o projeto.
 
 ---
 
-#### Remover tudo do projeto
+### Comandos de Docker Compose (Gerenciamento de Projeto)
 
-Parar e remover containers e rede:
+Quando você usa **Docker Compose**, o Compose cria e gerencia *containers*, redes e volumes como um conjunto (um "projeto").
+
+#### Ver projetos e containers
 
 ```bash
+# Ver projetos Compose em execução no host
+docker compose ls
+
+# Ver containers do projeto (executar na pasta do docker-compose.yml)
+docker compose ps
+
+```
+
+#### Conferir configuração e logs
+
+```bash
+# Exibir o YAML final já processado/resolvido pelo Compose
+docker compose config
+
+# Ver logs de todos os serviços
+docker compose logs
+
+# Acompanhar logs em tempo real
+docker compose logs -f
+
+# Ver logs apenas de um serviço específico
+docker compose logs <nome_do_servico>
+
+```
+
+#### Acessar serviços e controlar ciclo de vida
+
+```bash
+# Entrar no shell de um serviço em execução
+docker compose exec <nome_do_servico> bash
+
+# Executar um comando específico dentro de um serviço
+docker compose exec <nome_do_servico> <comando>
+
+# Reiniciar todo o projeto ou apenas um serviço
+docker compose restart
+docker compose restart <nome_do_servico>
+
+# Parar e iniciar os containers do projeto sem removê-los
+docker compose stop
+docker compose start
+
+```
+
+#### Subir, atualizar e encerrar o ambiente
+
+```bash
+# Subir o ambiente em segundo plano (detached)
+docker compose up -d
+
+# Aplicar alterações do docker-compose.yml ou forçar recriação
+docker compose up -d
+docker compose up -d --force-recreate
+
+# Reconstruir imagens caso o serviço utilize 'build:' no Compose
+docker compose up -d --build
+
+# Parar e remover containers e rede do projeto
 docker compose down
-```
 
-Remover também os volumes (cuidado: apaga os dados do PostgreSQL):
-
-```bash
+# CUIDADO: parar e remover também os volumes (apaga dados persistidos)
 docker compose down -v
+
 ```
 
----
+> **Dica para estudos:** após subir um ambiente com `docker compose up -d`, execute `docker compose ps`, `docker volume ls`, `docker network ls` e `docker inspect <nome_do_container>` para observar como o Compose agrupa *containers*, redes isoladas e volumes persistentes.
